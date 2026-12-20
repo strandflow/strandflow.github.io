@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>StrandFlow owner dashboard</title>
+<link rel="icon" href="../img/icon-256.png">
+<style>
+@font-face{font-family:'Inter Tight';src:url(../fonts/InterTight_400Regular.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:'Inter Tight';src:url(../fonts/InterTight_600SemiBold.ttf);font-weight:600;font-display:swap}
+@font-face{font-family:'Inter Tight';src:url(../fonts/InterTight_800ExtraBold.ttf);font-weight:800;font-display:swap}
+:root{--ink:#121316;--mut:#5d6068;--line:#e3e3df;--bg:#f1f1ef;--card:#fff;--lime:#D9E86A;--green:#1F7A4D;--red:#B3261E}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Inter Tight',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#111;color:#fff}
+.wrap{max-width:1200px;margin:auto;padding:0 20px}
+header .wrap{display:flex;align-items:center;gap:14px;height:68px}
+header img{height:30px}header .word{height:20px}
+header .sp{flex:1}
+header small{color:#aaa}
+button{font:inherit;font-weight:600;border:0;border-radius:999px;padding:11px 20px;min-height:44px;cursor:pointer;background:#111;color:#fff}
+button.ghost{background:transparent;color:#fff;border:1px solid #444}
+button:focus-visible,input:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:28px 0 6px;font-weight:800}
+h2{font-size:20px;margin:0 0 12px}
+.m{color:var(--mut);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;margin:20px 0}
+.k{background:var(--card);border-radius:20px;padding:18px 20px}
+.k b{display:block;font-size:clamp(30px,4vw,42px);font-weight:800;line-height:1.1}
+.k span{color:var(--mut);font-size:14px}
+.k.hi{background:#111;color:#fff}.k.hi span{color:#bbb}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:14px;margin-bottom:14px}
+.card{background:var(--card);border-radius:20px;padding:20px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:120px;border-bottom:1px solid var(--line)}
+.bars div{flex:1;background:#111;border-radius:4px 4px 0 0;min-height:2px}
+.bars div.z{background:var(--line)}
+.ax{display:flex;justify-content:space-between;color:var(--mut);font-size:13px;margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;color:var(--mut);font-weight:600;font-size:13px;padding:6px 8px 6px 0;border-bottom:1px solid var(--line)}
+td{padding:8px 8px 8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:600}
+.ok{background:#e3f2e8;color:var(--green)}.no{background:#f8e3e1;color:var(--red)}.wait{background:#f3f0d6;color:#6b5d00}
+.empty{color:var(--mut);padding:10px 0}
+#login{max-width:420px;margin:60px auto;background:var(--card);border-radius:24px;padding:28px}
+#login h1{margin-top:0}
+label{display:block;font-weight:600;margin:14px 0 4px}
+input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid #ccc;border-radius:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+.link{background:none;color:var(--ink);text-decoration:underline;padding:0;min-height:0}
+#msg{margin-top:14px;font-size:15px}
+#msg.err{color:var(--red)}
+[hidden]{display:none!important}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+</head><body>
+<header><div class="wrap"><img src="../img/icon-256.png" alt=""><img class="word" src="../img/wordmark-white.png" alt="StrandFlow"><small>Owner</small><span class="sp"></span>
+<button id="refresh" class="ghost" hidden>Refresh</button><button id="out" class="ghost" hidden>Sign out</button></div></header>
+
+<form id="login" hidden>
+  <h1>Owner sign-in</h1>
+  <p class="m">Private. Only the StrandFlow owner account can see this dashboard.</p>
+  <label for="email">Email</label><input id="email" type="email" autocomplete="username" required>
+  <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required minlength="8">
+  <div class="row"><button type="submit">Sign in</button><button type="button" id="signup" class="link">First time? Create the owner account</button></div>
+  <div class="row"><button type="button" id="forgot" class="link">Forgot password</button></div>
+  <div id="msg" role="status"></div>
+</form>
+
+<form id="reset" hidden style="max-width:420px;margin:60px auto;background:#fff;border-radius:24px;padding:28px">
+  <h1 style="margin-top:0">New password</h1>
+  <label for="npw">New password</label><input id="npw" type="password" autocomplete="new-password" required minlength="8">
+  <div class="row"><button type="submit">Save and open dashboard</button></div>
+  <div id="rmsg" role="status" style="color:var(--red);margin-top:12px"></div>
+</form>
+
+<main id="dash" class="wrap" hidden>
+  <h1 id="head">StrandFlow today</h1>
+  <p class="m" id="sub"></p>
+  <div class="grid" id="kpis"></div>
+  <div class="cols">
+    <section class="card"><h2>New teachers, last 30 days</h2><div class="bars" id="sbars"></div><div class="ax" id="sax"></div></section>
+    <section class="card"><h2>AI requests, last 14 days</h2><div class="bars" id="abars"></div><div class="ax" id="aax"></div><p class="m" id="aiNote"></p></section>
+  </div>
+  <div class="cols">
+    <section class="card"><h2>Latest payments</h2><div id="pay"></div></section>
+    <section class="card"><h2>Newest teachers</h2><div id="new"></div></section>
+  </div>
+  <section class="card" style="margin-bottom:40px"><h2>AI today by provider</h2><div id="prov"></div></section>
+</main>
+
+<script>{
+const SB = supabase.createClient('https://nprnygfigdbnymokmvov.supabase.co', 'sb_publishable_RJejmix8vQqy6-giGn4Jhg_LJqVSyDu');
+const $ = (i) => document.getElementById(i);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const n = (v) => Number(v || 0).toLocaleString('en-KE');
+const day = (iso) => iso ? new Date(iso).toLocaleDateString('en-KE', { day: 'numeric', month: 'short' }) : '—';
+const when = (iso) => iso ? new Date(iso).toLocaleString('en-KE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
+const say = (t, err) => { $('msg').textContent = t; $('msg').className = err ? 'err' : ''; };
+
+function show(signedIn) {
+  $('login').hidden = signedIn; $('dash').hidden = !signedIn; $('out').hidden = !signedIn; $('refresh').hidden = !signedIn;
+}
+
+function bars(el, ax, obj) {
+  const ks = Object.keys(obj), vs = Object.values(obj), max = Math.max(1, ...vs);
+  $(el).innerHTML = ks.map((k, i) => `<div class="${vs[i] ? '' : 'z'}" style="height:${Math.max(2, vs[i] / max * 100)}%" title="${esc(day(k))}: ${vs[i]}"></div>`).join('');
+  $(ax).innerHTML = `<span>${esc(day(ks[0]))}</span><span>max ${n(Math.max(...vs))}</span><span>${esc(day(ks[ks.length - 1]))}</span>`;
+}
+
+function table(el, head, rows, empty) {
+  $(el).innerHTML = rows.length ? `<table><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>` : `<p class="empty">${empty}</p>`;
+}
+
+async function load() {
+  if (!$('reset').hidden) return;
+  $('sub').textContent = 'Loading…';
+  const { data: { session } } = await SB.auth.getSession();
+  if (!session) return show(false);
+  const r = await fetch('https://nprnygfigdbnymokmvov.supabase.co/functions/v1/owner', { headers: { Authorization: 'Bearer ' + session.access_token, apikey: 'sb_publishable_RJejmix8vQqy6-giGn4Jhg_LJqVSyDu' } });
+  if (r.status === 403) { await SB.auth.signOut(); show(false); return say(`${session.user.email} is not the owner account.`, true); }
+  if (!r.ok) { $('sub').textContent = 'Could not load the numbers. Try Refresh.'; return; }
+  const d = await r.json(), t = d.teachers, m = d.money, a = d.ai;
+  show(true);
+  $('sub').textContent = `Updated ${when(d.generatedAt)} · Term Pass ${d.price ? 'KSh ' + n(d.price) : 'price not set'} · Paystack ${d.paystackMode === 'live' ? 'LIVE' : d.paystackMode === 'test' ? 'test mode' : 'off'}`;
+  const k = [
+    ['hi', n(t.total), 'teachers signed up'],
+    ['', n(t.new7), 'new this week'],
+    ['', n(t.active7), 'signed in this week'],
+    ['hi', 'KSh ' + n(m.totalKes), `earned · ${n(m.passes)} Term Passes`],
+    ['', 'KSh ' + n(m.kes30), 'earned last 30 days'],
+    ['', n(t.paying), 'paying teachers'],
+    ['', n(t.classes), `classes backed up · ${n(t.backedUp)} teachers`],
+    ['', n(a.today), `AI requests today · ${n(a.teachersToday)} teachers`],
+  ];
+  $('kpis').innerHTML = k.map(([c, b, s]) => `<div class="k ${c}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  bars('sbars', 'sax', t.signupsByDay);
+  bars('abars', 'aax', a.byDay);
+  $('aiNote').textContent = `Each teacher gets ${a.allowance} AI requests a day. ${a.atLimitToday} hit the limit today; ${a.failuresToday} provider failures today.`;
+  const st = { success: ['ok', 'Paid'], pending: ['wait', 'Pending'], failed: ['no', 'Failed'] };
+  table('pay', ['When', 'Teacher', 'Term', 'KSh', ''], m.recent.map((p) => [esc(when(p.when)), esc(p.email), esc(p.term), n(p.kes), `<span class="pill ${(st[p.status] || st.pending)[0]}">${(st[p.status] || st.pending)[1]}</span>`]), `No payments yet.${m.pending ? ` ${m.pending} pending.` : ''}`);
+  table('new', ['Teacher', 'Joined', 'Last seen', ''], t.recent.map((u) => [esc(u.email), esc(day(u.joined)), esc(day(u.lastSeen)), u.paid ? '<span class="pill ok">Paid</span>' : '']), 'No teachers yet. They show up here as soon as they sign up in the app.');
+  table('prov', ['Provider', 'Task', 'Requests', 'Failures'], a.byProviderToday.map((p) => [esc(p.provider), esc(p.task), n(p.calls), n(p.failures)]), 'No AI requests yet today.');
+}
+
+$('login').addEventListener('submit', async (e) => {
+  e.preventDefault(); say('Signing in…');
+  const { error } = await SB.auth.signInWithPassword({ email: $('email').value.trim(), password: $('pw').value });
+  if (error) return say(/confirm/i.test(error.message) ? 'Confirm your email first: open the link we emailed you.' : 'Wrong email or password.', true);
+  say(''); $('pw').value = ''; load();
+});
+$('signup').addEventListener('click', async () => {
+  const email = $('email').value.trim(), password = $('pw').value;
+  if (!email || password.length < 8) return say('Type your owner email and a password of at least 8 characters, then tap this again.', true);
+  const { data, error } = await SB.auth.signUp({ email, password, options: { emailRedirectTo: location.href.split('#')[0], data: { name: 'StrandFlow owner' } } });
+  if (error) return say(error.message, true);
+  if (data.session) { say(''); load(); } else say('Check your email and open the confirmation link, then sign in here.');
+});
+$('forgot').addEventListener('click', async () => {
+  const email = $('email').value.trim();
+  if (!email) return say('Type your email first.', true);
+  await SB.auth.resetPasswordForEmail(email, { redirectTo: location.href.split('#')[0] });
+  say('If that account exists, a reset link is on its way.');
+});
+$('out').addEventListener('click', async () => { await SB.auth.signOut(); show(false); });
+$('refresh').addEventListener('click', load);
+SB.auth.onAuthStateChange((ev) => {
+  if (ev === 'PASSWORD_RECOVERY') { show(false); $('login').hidden = true; $('reset').hidden = false; }
+});
+$('reset').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const { error } = await SB.auth.updateUser({ password: $('npw').value });
+  if (error) { $('rmsg').textContent = error.message; return; }
+  $('npw').value = ''; $('reset').hidden = true; load();
+});
+load();
+}</script>
+</body></html>
