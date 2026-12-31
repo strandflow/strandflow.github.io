@@ -1,11 +1,12 @@
 # Keeps the free Supabase project from pausing (it pauses after 7 days with no database activity).
-# Every day at 06:00 Nairobi time this calls the `keepalive` database function, which writes one
-# tiny row (rows older than 30 days are cleared). The key below is the public "publishable" key
+# On even dates at 06:00 Nairobi time this calls the `keepalive` database function, which writes one
+# tiny row (rows older than 30 days are cleared). The app repo's bot runs on odd dates, so between them
+# the database gets one visit a day and the two never run on the same day. The key below is the public "publishable" key
 # that is already inside the app; it can only run that one function.
 name: Keep Supabase awake
 on:
   schedule:
-    - cron: '0 3 * * *'
+    - cron: '0 3 2-30/2 * *'
   workflow_dispatch:
 jobs:
   ping:
