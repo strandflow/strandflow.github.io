@@ -96,7 +96,7 @@ input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid 
     <section class="card"><h2>Hardest topics</h2><p class="m">Topics most often marked "partly done", with the average lesson length.</p><div id="struggle"></div></section>
     <section class="card"><h2>Why lessons were lost</h2><div id="disrupt"></div><h2 style="margin-top:18px">Triage by level</h2><div id="tri"></div></section>
   </div>
-  <section class="card" style="margin-bottom:14px"><h2>AI exam accuracy</h2><p class="m" id="elsub">How much of each AI paper teachers kept as written, and how well it followed the rules each school taught it. Schools' papers and rules stay with the schools.</p><div class="grid" id="ekpis"></div><h2 style="font-size:16px">Accuracy by week</h2><div class="bars" id="ebars"></div><div class="ax" id="eax"></div><div id="esub" style="margin-top:14px"></div></section>
+  <section class="card" style="margin-bottom:14px"><h2>AI exam accuracy</h2><p class="m" id="elsub">How much of each AI paper teachers kept as written, and how well it followed the rules each school taught it. Schools' papers and rules stay with the schools.</p><div class="grid" id="ekpis"></div><h2 style="font-size:16px">Accuracy by week</h2><div class="bars" id="ebars"></div><div class="ax" id="eax"></div><div id="esub" style="margin-top:14px"></div><h2 style="font-size:16px;margin-top:14px">Learning from corrections, rest of the app</h2><p class="m">How often each part got it right before teachers corrected it. Higher over time means StrandFlow is learning.</p><div id="areas"></div></section>
   <section class="card" style="margin-bottom:14px"><h2>Shared syllabuses</h2><p class="m">Tick "Checked" once you've confirmed a syllabus is correct. Teachers then see it as checked.</p><div id="cat"></div></section>
   <section class="card" style="margin-bottom:14px"><h2>Your own metrics</h2><div class="grid" id="cms"></div>
     <details><summary style="cursor:pointer;font-weight:600">+ Build a metric</summary>
@@ -211,6 +211,8 @@ async function loadInsights() {
   const tb = document.createElement('div'); $('esub').appendChild(tb); tb.id = 'esubt';
   table('esubt', ['Exam metric', 'All teachers', 'Teachers watching it'], Object.keys(ML).map((k) => [esc(ML[k]), esc(val[k]), n(W.byMetric[k] || 0)]), '');
   const sb = document.createElement('div'); sb.id = 'esubs'; sb.style.marginTop = '14px'; $('esub').appendChild(sb);
+  const AL = { syllabus: 'Reading syllabuses (lesson counts kept)', timetable: 'Reading timetables (lessons right)', pacing: 'Lesson estimates (topics on plan)' };
+  table('areas', ['Part of the app', 'Right first time', 'Last 30 days', 'Before', 'Corrections scored', 'Teachers'], (X.areas || []).map((r) => [esc(AL[r.area] || r.area), pct(r.accuracy), pct(r.last30), pct(r.before), n(r.times), n(r.teachers)]), '');
   table('esubs', ['Subject', 'AI papers', 'Kept as written'], X.bySubject.map((r) => [esc(r.subject), n(r.exams), pct(r.accuracy)]), 'Fills in as teachers print AI exams.');
   table('struggle', ['Topic', 'Class', 'Partly done', 'Avg min', 'Teachers'], L.struggle.map((t) => [esc(t.title), esc(`${t.grade} ${t.subject}`), t.partialRate + '%', t.avgMinutes ?? '—', n(t.teachers)]), 'Shows up once topics have 2 or more logged lessons.');
   table('disrupt', ['Reason', 'Lessons'], pairs(L.disruptions, (k) => k.replace(/_/g, ' ').toLowerCase()), 'No lost lessons logged yet.');
