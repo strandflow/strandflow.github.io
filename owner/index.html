@@ -200,6 +200,7 @@ async function loadInsights() {
     ['', V.hitRate == null ? '—' : V.hitRate + '%', `AI answers reused from the Vault (${n(V.hits)} of ${n(V.hits + V.misses)})`],
     ['', n(E.created), `exams made · ${n(E.printed)} printed`],
     ['', E.zeroEditRate == null ? '—' : E.zeroEditRate + '%', 'AI exams printed without edits'],
+    ['', n(E.scripts || 0), `marked scripts analysed · ${n(E.scriptTeachers || 0)} teachers`],
   ].map(([c, b, s]) => `<div class="k ${c}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
   const X = d.aiAccuracy || { weeks: [], bySubject: [] }, pct = (v) => v == null ? '—' : v + '%';
   $('ekpis').innerHTML = [['hi', pct(X.accuracy), 'of AI questions kept as written'], ['', pct(X.rulesFollowed), "of schools' rules followed"], ['', pct(X.zeroEditRate), 'papers printed with no edits'], ['', X.avgStars == null ? '—' : X.avgStars + ' ★', 'teachers\' rating vs their own exams'], ['', n(X.exams), `AI papers scored · ${n(X.trained)} past papers read`]].map(([c, b, s]) => `<div class="k ${c}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
