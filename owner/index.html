@@ -92,7 +92,7 @@ input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid 
     <section class="card"><h2>Hardest topics</h2><p class="m">Topics most often marked "partly done", with the average lesson length.</p><div id="struggle"></div></section>
     <section class="card"><h2>Why lessons were lost</h2><div id="disrupt"></div><h2 style="margin-top:18px">Triage by level</h2><div id="tri"></div></section>
   </div>
-  <section class="card" style="margin-bottom:14px"><h2>Exam setting: how well StrandFlow fits each school</h2><p class="m" id="elsub">Learned from past papers, marking schemes and teachers' corrections. The zero-edit rate going up means exams are coming out the way the school sets them.</p><div id="elearn"></div></section>
+  <section class="card" style="margin-bottom:14px"><h2>AI exam accuracy</h2><p class="m" id="elsub">How much of each AI paper teachers kept as written, and how well it followed the rules each school taught it. Schools' papers and rules stay with the schools.</p><div class="grid" id="ekpis"></div><h2 style="font-size:16px">Accuracy by week</h2><div class="bars" id="ebars"></div><div class="ax" id="eax"></div><div id="esub" style="margin-top:14px"></div></section>
   <section class="card" style="margin-bottom:14px"><h2>Shared syllabuses</h2><p class="m">Tick "Checked" once you've confirmed a syllabus is correct. Teachers then see it as checked.</p><div id="cat"></div></section>
   <section class="card" style="margin-bottom:14px"><h2>Your own metrics</h2><div class="grid" id="cms"></div>
     <details><summary style="cursor:pointer;font-weight:600">+ Build a metric</summary>
@@ -193,9 +193,17 @@ async function loadInsights() {
     ['', n(E.created), `exams made · ${n(E.printed)} printed`],
     ['', E.zeroEditRate == null ? '—' : E.zeroEditRate + '%', 'AI exams printed without edits'],
   ].map(([c, b, s]) => `<div class="k ${c}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
-  const X = d.examLearning || { profiles: [] };
-  $('elsub').textContent = `${n(X.schools)} schools learning · ${n(X.papers)} papers and ${n(X.schemes)} marking schemes read · ${n(X.corrections)} teacher corrections · zero-edit rate ${X.zeroEditRate == null ? '—' : X.zeroEditRate + '%'} · average ${X.avgStars == null ? '—' : X.avgStars + ' ★'}`;
-  table('elearn', ['School', 'Subject', 'Papers read', 'Rules learned', 'AI exams', 'Zero-edit', 'Stars'], X.profiles.map((p) => [esc(p.school), esc(p.subject), n(p.trainedOn), n(p.rules), n(p.exams), p.zeroEditRate == null ? '—' : p.zeroEditRate + '%', p.stars == null ? '—' : p.stars + ' ★']), 'No school has started yet. This fills in as teachers add past papers or print AI exams.');
+  const X = d.aiAccuracy || { weeks: [], bySubject: [] }, pct = (v) => v == null ? '—' : v + '%';
+  $('ekpis').innerHTML = [['hi', pct(X.accuracy), 'of AI questions kept as written'], ['', pct(X.rulesFollowed), "of schools' rules followed"], ['', pct(X.zeroEditRate), 'papers printed with no edits'], ['', X.avgStars == null ? '—' : X.avgStars + ' ★', 'teachers\' rating vs their own exams'], ['', n(X.exams), `AI papers scored · ${n(X.trained)} past papers read`]].map(([c, b, s]) => `<div class="k ${c}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  const wk = {}; X.weeks.forEach((w) => { wk[w.week] = w.accuracy ?? 0; }); bars('ebars', 'eax', wk);
+  const D = X.detail || {}, W = X.watched || { byMetric: {} };
+  const ML = { accuracy: 'Questions kept as written', rules: "School's rules followed", marks: 'Marks changed', reworded: 'Questions reworded', scheme: 'Marking-scheme answers changed', addremove: 'Questions added or removed per paper', space: 'Answer spaces changed', stars: 'Star rating' };
+  const val = { accuracy: pct(X.accuracy), rules: pct(X.rulesFollowed), marks: pct(D.marks), reworded: pct(D.reworded), scheme: pct(D.scheme), addremove: D.addRemovePerPaper ?? '—', space: pct(D.space), stars: X.avgStars == null ? '—' : X.avgStars + ' ★' };
+  $('esub').innerHTML = '';
+  const tb = document.createElement('div'); $('esub').appendChild(tb); tb.id = 'esubt';
+  table('esubt', ['Exam metric', 'All teachers', 'Teachers watching it'], Object.keys(ML).map((k) => [esc(ML[k]), esc(val[k]), n(W.byMetric[k] || 0)]), '');
+  const sb = document.createElement('div'); sb.id = 'esubs'; sb.style.marginTop = '14px'; $('esub').appendChild(sb);
+  table('esubs', ['Subject', 'AI papers', 'Kept as written'], X.bySubject.map((r) => [esc(r.subject), n(r.exams), pct(r.accuracy)]), 'Fills in as teachers print AI exams.');
   table('struggle', ['Topic', 'Class', 'Partly done', 'Avg min', 'Teachers'], L.struggle.map((t) => [esc(t.title), esc(`${t.grade} ${t.subject}`), t.partialRate + '%', t.avgMinutes ?? '—', n(t.teachers)]), 'Shows up once topics have 2 or more logged lessons.');
   table('disrupt', ['Reason', 'Lessons'], pairs(L.disruptions, (k) => k.replace(/_/g, ' ').toLowerCase()), 'No lost lessons logged yet.');
   table('tri', ['Level', 'Times'], pairs(T.byLevel, (k) => LEVEL[k] || k), 'No triage plans yet.');
