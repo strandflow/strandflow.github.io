@@ -163,12 +163,12 @@ async function load() {
   bars('abars', 'aax', a.byDay);
   $('aiNote').textContent = `Each teacher gets ${a.allowance} AI requests a day. ${a.atLimitToday} hit the limit today; ${a.failuresToday} provider failures today.`;
   const st = { success: ['ok', 'Paid'], pending: ['wait', 'Pending'], failed: ['no', 'Failed'] };
-  table('pay', ['When', 'Teacher', 'Term', 'KSh', ''], m.recent.map((p) => [esc(when(p.when)), esc(p.email), esc(p.term), n(p.kes), `<span class="pill ${(st[p.status] || st.pending)[0]}">${(st[p.status] || st.pending)[1]}</span>`]), `No payments yet.${m.pending ? ` ${m.pending} pending.` : ''}`);
+  table('pay', ['When', 'School', 'Term', 'KSh', ''], m.recent.map((p) => [esc(when(p.when)), esc(p.school || '—'), esc(p.term), n(p.kes), `<span class="pill ${(st[p.status] || st.pending)[0]}">${(st[p.status] || st.pending)[1]}</span>`]), `No payments yet.${m.pending ? ` ${m.pending} pending.` : ''}`);
   const RL = { subject_teacher: 'Subject teacher', class_teacher: 'Class teacher', hod: 'Head of department', dos: 'Director of studies', deputy: 'Deputy head', head: 'Head teacher', intern: 'Intern / student teacher', other: 'Other' };
   $('schsub').textContent = `${n((t.schools || []).length)} schools${t.noSchool ? ` · ${n(t.noSchool)} teachers haven't said their school yet` : ''}`;
   table('sch', ['School', 'Teachers', 'Active 7 days', 'Roles', 'First joined'], (t.schools || []).map((s) => [esc(s.name), n(s.teachers), n(s.active7), esc(Object.entries(s.roles).sort((a, b) => b[1] - a[1]).map(([r, c]) => `${r} ${c}`).join(' · ')), esc(day(s.firstJoined))]), 'Shows up as teachers add their school.');
   table('roles', ['Role', 'Teachers'], Object.entries(t.byRole || {}).sort((a, b) => b[1] - a[1]).map(([r, c]) => [esc(r), n(c)]), 'No teachers yet.');
-  table('new', ['Teacher', 'School', 'Role', 'Joined', 'Last seen', ''], t.recent.map((u) => [esc(u.email), esc(u.school || '—'), esc(RL[u.role] || '—'), esc(day(u.joined)), esc(day(u.lastSeen)), u.paid ? '<span class="pill ok">Paid</span>' : '']), 'No teachers yet. They show up here as soon as they sign up in the app.');
+  table('new', ['School', 'Role', 'Joined', 'Last seen', ''], t.recent.map((u) => [esc(u.school || '—'), esc(RL[u.role] || '—'), esc(day(u.joined)), esc(day(u.lastSeen)), u.paid ? '<span class="pill ok">Paid</span>' : '']), 'No teachers yet. They show up here as soon as they sign up in the app.');
   loadInsights();
   table('prov', ['Provider', 'Task', 'Requests', 'Failures'], a.byProviderToday.map((p) => [esc(p.provider), esc(p.task), n(p.calls), n(p.failures)]), 'No AI requests yet today.');
 }
