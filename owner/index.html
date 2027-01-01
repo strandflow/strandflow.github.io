@@ -85,6 +85,29 @@ input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid 
     <section class="card"><h2>Newest teachers</h2><div id="new"></div></section>
   </div>
   <section class="card" style="margin-bottom:40px"><h2>AI today by provider</h2><div id="prov"></div></section>
+  <h1 style="font-size:32px">Teaching insights</h1>
+  <p class="m" id="isub">Lessons, triage, shared syllabuses and exams from every teacher. No learner names are collected.</p>
+  <div class="grid" id="ikpis"></div>
+  <div class="cols">
+    <section class="card"><h2>Hardest topics</h2><p class="m">Topics most often marked "partly done", with the average lesson length.</p><div id="struggle"></div></section>
+    <section class="card"><h2>Why lessons were lost</h2><div id="disrupt"></div><h2 style="margin-top:18px">Triage by level</h2><div id="tri"></div></section>
+  </div>
+  <section class="card" style="margin-bottom:14px"><h2>Exam setting: how well StrandFlow fits each school</h2><p class="m" id="elsub">Learned from past papers, marking schemes and teachers' corrections. The zero-edit rate going up means exams are coming out the way the school sets them.</p><div id="elearn"></div></section>
+  <section class="card" style="margin-bottom:14px"><h2>Shared syllabuses</h2><p class="m">Tick "Checked" once you've confirmed a syllabus is correct. Teachers then see it as checked.</p><div id="cat"></div></section>
+  <section class="card" style="margin-bottom:14px"><h2>Your own metrics</h2><div class="grid" id="cms"></div>
+    <details><summary style="cursor:pointer;font-weight:600">+ Build a metric</summary>
+      <label for="mName">Name</label><input id="mName" placeholder="e.g. Lessons cut short by sports">
+      <label for="mAgg">What to count</label><select id="mAgg" style="width:100%;font:inherit;padding:12px;border-radius:12px;border:1px solid #ccc"><option value="COUNT">Number of events</option><option value="UNIQUE_USERS">Number of teachers</option><option value="AVG_FIELD">Average of a field</option><option value="SUM_FIELD">Total of a field</option><option value="RATIO_PERCENTAGE">Percent of another group</option></select>
+      <label for="mEvent">Event</label><select id="mEvent" style="width:100%;font:inherit;padding:12px;border-radius:12px;border:1px solid #ccc"></select>
+      <div id="mFieldBox" hidden><label for="mField">Field</label><select id="mField" style="width:100%;font:inherit;padding:12px;border-radius:12px;border:1px solid #ccc"></select></div>
+      <label>Only where (optional)</label>
+      <div class="row" style="margin-top:4px"><select id="fF" style="font:inherit;padding:10px;border-radius:12px;border:1px solid #ccc"></select><select id="fO" style="font:inherit;padding:10px;border-radius:12px;border:1px solid #ccc"><option value="equals">is</option><option value="not_equals">is not</option><option value="contains">contains</option><option value="greater_than">more than</option><option value="less_than">less than</option></select><input id="fV" style="width:auto;flex:1" placeholder="value"></div>
+      <div id="mDenBox" hidden><label for="mDen">Out of all events of type</label><select id="mDen" style="width:100%;font:inherit;padding:12px;border-radius:12px;border:1px solid #ccc"></select></div>
+      <label for="mWin">Time window</label><select id="mWin" style="width:100%;font:inherit;padding:12px;border-radius:12px;border:1px solid #ccc"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="0">All time</option></select>
+      <div class="row"><button type="button" id="mPrev" class="link">Preview</button><button type="button" id="mSave" style="background:#111">Save metric</button><span id="mOut" class="m"></span></div>
+    </details>
+  </section>
+  <div style="height:30px"></div>
 </main>
 
 <script>{
@@ -138,8 +161,59 @@ async function load() {
   const st = { success: ['ok', 'Paid'], pending: ['wait', 'Pending'], failed: ['no', 'Failed'] };
   table('pay', ['When', 'Teacher', 'Term', 'KSh', ''], m.recent.map((p) => [esc(when(p.when)), esc(p.email), esc(p.term), n(p.kes), `<span class="pill ${(st[p.status] || st.pending)[0]}">${(st[p.status] || st.pending)[1]}</span>`]), `No payments yet.${m.pending ? ` ${m.pending} pending.` : ''}`);
   table('new', ['Teacher', 'Joined', 'Last seen', ''], t.recent.map((u) => [esc(u.email), esc(day(u.joined)), esc(day(u.lastSeen)), u.paid ? '<span class="pill ok">Paid</span>' : '']), 'No teachers yet. They show up here as soon as they sign up in the app.');
+  loadInsights();
   table('prov', ['Provider', 'Task', 'Requests', 'Failures'], a.byProviderToday.map((p) => [esc(p.provider), esc(p.task), n(p.calls), n(p.failures)]), 'No AI requests yet today.');
 }
+
+const FN = 'https://nprnygfigdbnymokmvov.supabase.co/functions/v1/insights';
+async function ins(path, body) {
+  const { data: { session } } = await SB.auth.getSession();
+  const r = await fetch(FN + path, { method: body ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + session.access_token, apikey: 'sb_publishable_RJejmix8vQqy6-giGn4Jhg_LJqVSyDu', 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  return r.json();
+}
+const LEVEL = { '1': 'Level 1 (amber)', '2': 'Level 2 (orange)', '3': 'Level 3 (red)' };
+const pairs = (o, f = (k) => k) => Object.entries(o || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => [esc(f(k)), n(v)]);
+function metricDef() {
+  const agg = $('mAgg').value, f = $('fF').value, v = $('fV').value.trim();
+  return { name: $('mName').value, aggregation: agg, event: $('mEvent').value, field: $('mField').value || undefined, windowDays: Number($('mWin').value),
+    filters: f && v ? [{ field: f, operator: $('fO').value, value: v }] : [], denominator: agg === 'RATIO_PERCENTAGE' ? { event: $('mDen').value, filters: [] } : undefined };
+}
+async function loadInsights() {
+  const d = await ins('');
+  if (!d || d.error) { $('isub').textContent = 'Could not load teaching insights. Try Refresh.'; return; }
+  const S = d.space || {}, mb = (b) => b == null ? '—' : (b / 1048576).toFixed(b < 10485760 ? 1 : 0) + ' MB', pc = (a, b) => a == null ? '' : ` · ${Math.round(a / b * 100)}% of free plan`;
+  const L = d.lessons, T = d.triage, C = d.catalog, V = d.vault, E = d.exams;
+  $('ikpis').innerHTML = [
+    ['hi', n(L.logged), `lessons logged · ${n(L.teachers)} teachers`],
+    [S.dbBytes / S.dbLimit > 0.8 ? 'hi' : '', mb(S.dbBytes), `database used of 500 MB${pc(S.dbBytes, S.dbLimit)}`],
+    [S.fileBytes / S.fileLimit > 0.8 ? 'hi' : '', mb(S.fileBytes), `files used of 1 GB${pc(S.fileBytes, S.fileLimit)}`],
+    ['', n(T.activations), `triage plans applied · ${n(T.declined)} declined`],
+    ['', n(C.uploads), `shared syllabuses · ${n(C.clones)} reuses`],
+    ['', V.hitRate == null ? '—' : V.hitRate + '%', `AI answers reused from the Vault (${n(V.hits)} of ${n(V.hits + V.misses)})`],
+    ['', n(E.created), `exams made · ${n(E.printed)} printed`],
+    ['', E.zeroEditRate == null ? '—' : E.zeroEditRate + '%', 'AI exams printed without edits'],
+  ].map(([c, b, s]) => `<div class="k ${c}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  const X = d.examLearning || { profiles: [] };
+  $('elsub').textContent = `${n(X.schools)} schools learning · ${n(X.papers)} papers and ${n(X.schemes)} marking schemes read · ${n(X.corrections)} teacher corrections · zero-edit rate ${X.zeroEditRate == null ? '—' : X.zeroEditRate + '%'} · average ${X.avgStars == null ? '—' : X.avgStars + ' ★'}`;
+  table('elearn', ['School', 'Subject', 'Papers read', 'Rules learned', 'AI exams', 'Zero-edit', 'Stars'], X.profiles.map((p) => [esc(p.school), esc(p.subject), n(p.trainedOn), n(p.rules), n(p.exams), p.zeroEditRate == null ? '—' : p.zeroEditRate + '%', p.stars == null ? '—' : p.stars + ' ★']), 'No school has started yet. This fills in as teachers add past papers or print AI exams.');
+  table('struggle', ['Topic', 'Class', 'Partly done', 'Avg min', 'Teachers'], L.struggle.map((t) => [esc(t.title), esc(`${t.grade} ${t.subject}`), t.partialRate + '%', t.avgMinutes ?? '—', n(t.teachers)]), 'Shows up once topics have 2 or more logged lessons.');
+  table('disrupt', ['Reason', 'Lessons'], pairs(L.disruptions, (k) => k.replace(/_/g, ' ').toLowerCase()), 'No lost lessons logged yet.');
+  table('tri', ['Level', 'Times'], pairs(T.byLevel, (k) => LEVEL[k] || k), 'No triage plans yet.');
+  table('cat', ['Syllabus', 'Class', 'Reuses', 'Added', 'Checked'], C.recent.map((c) => [esc(c.title || c.subject), esc(`${c.framework} ${c.grade} ${c.subject}`), n(c.clone_count), esc(day(c.created_at)), `<input type="checkbox" data-v="${esc(c.id)}" ${c.is_verified ? 'checked' : ''} aria-label="Checked" style="width:22px;height:22px">`]), 'No shared syllabuses yet. They appear when teachers attach one.');
+  document.querySelectorAll('[data-v]').forEach((el) => el.addEventListener('change', () => ins('/verify', { id: el.dataset.v, verified: el.checked })));
+  $('cms').innerHTML = d.customMetrics.length ? d.customMetrics.map((m) => {
+    const ch = m.previous == null || m.value == null ? '' : m.value === m.previous ? ' · same as before' : ` · was ${m.previous}`;
+    return `<div class="k"><b>${esc(m.value ?? '—')}${m.def.aggregation === 'RATIO_PERCENTAGE' ? '%' : ''}</b><span>${esc(m.def.name)}${esc(ch)}</span><br><button class="link" data-del="${esc(m.id)}" style="font-size:13px">Remove</button></div>`;
+  }).join('') : '<p class="empty">No custom metrics yet.</p>';
+  document.querySelectorAll('[data-del]').forEach((el) => el.addEventListener('click', async () => { await ins('/metric/delete', { id: el.dataset.del }); loadInsights(); }));
+  const evs = ['ALL', ...d.eventTypes].map((e) => `<option value="${esc(e)}">${esc(e === 'ALL' ? 'Any event' : e.replace(/_/g, ' ').toLowerCase())}</option>`).join('');
+  $('mEvent').innerHTML = evs; $('mDen').innerHTML = evs;
+  const fs = d.fields.map((f) => `<option value="${esc(f)}">${esc(f.replace('metadata.', '').replace(/_/g, ' '))}</option>`).join('');
+  $('mField').innerHTML = fs; $('fF').innerHTML = '<option value="">(no filter)</option>' + fs;
+}
+$('mAgg').addEventListener('change', () => { const a = $('mAgg').value; $('mFieldBox').hidden = !/FIELD/.test(a); $('mDenBox').hidden = a !== 'RATIO_PERCENTAGE'; });
+$('mPrev').addEventListener('click', async () => { const r = await ins('/preview', { def: metricDef() }); $('mOut').textContent = r.error ? r.message : `Value now: ${r.value ?? '—'}${r.previous != null ? ` (before: ${r.previous})` : ''}`; });
+$('mSave').addEventListener('click', async () => { const r = await ins('/metric', { def: metricDef() }); $('mOut').textContent = r.error ? r.message : 'Saved.'; if (!r.error) loadInsights(); });
 
 $('login').addEventListener('submit', async (e) => {
   e.preventDefault(); say('Signing in…');
