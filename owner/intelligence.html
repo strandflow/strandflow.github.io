@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>StrandFlow data intelligence and licensing</title>
+<link rel="icon" href="../img/icon-256.png">
+<style>
+@font-face{font-family:'Inter Tight';src:url(../fonts/InterTight_400Regular.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:'Inter Tight';src:url(../fonts/InterTight_600SemiBold.ttf);font-weight:600;font-display:swap}
+@font-face{font-family:'Inter Tight';src:url(../fonts/InterTight_800ExtraBold.ttf);font-weight:800;font-display:swap}
+:root{--ink:#121316;--mut:#5d6068;--line:#e3e3df;--bg:#f1f1ef;--card:#fff;--lime:#D9E86A;--green:#1F7A4D;--red:#B3261E}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Inter Tight',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#111;color:#fff}
+.wrap{max-width:1200px;margin:auto;padding:0 20px}
+header .wrap{display:flex;align-items:center;gap:14px;height:68px}
+header img{height:30px}header .word{height:20px}
+header .sp{flex:1}
+header small{color:#aaa}
+button{font:inherit;font-weight:600;border:0;border-radius:999px;padding:11px 20px;min-height:44px;cursor:pointer;background:#111;color:#fff}
+button.ghost{background:transparent;color:#fff;border:1px solid #444}
+button:focus-visible,input:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:28px 0 6px;font-weight:800}
+h2{font-size:20px;margin:0 0 12px}
+.m{color:var(--mut);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;margin:20px 0}
+.k{background:var(--card);border-radius:20px;padding:18px 20px}
+.k b{display:block;font-size:clamp(30px,4vw,42px);font-weight:800;line-height:1.1}
+.k span{color:var(--mut);font-size:14px}
+.k.hi{background:#111;color:#fff}.k.hi span{color:#bbb}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:14px;margin-bottom:14px}
+.card{background:var(--card);border-radius:20px;padding:20px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:120px;border-bottom:1px solid var(--line)}
+.bars div{flex:1;background:#111;border-radius:4px 4px 0 0;min-height:2px}
+.bars div.z{background:var(--line)}
+.ax{display:flex;justify-content:space-between;color:var(--mut);font-size:13px;margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;color:var(--mut);font-weight:600;font-size:13px;padding:6px 8px 6px 0;border-bottom:1px solid var(--line)}
+td{padding:8px 8px 8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:600}
+.ok{background:#e3f2e8;color:var(--green)}.no{background:#f8e3e1;color:var(--red)}.wait{background:#f3f0d6;color:#6b5d00}
+.empty{color:var(--mut);padding:10px 0}
+#login{max-width:420px;margin:60px auto;background:var(--card);border-radius:24px;padding:28px}
+#login h1{margin-top:0}
+label{display:block;font-weight:600;margin:14px 0 4px}
+input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid #ccc;border-radius:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+.link{background:none;color:var(--ink);text-decoration:underline;padding:0;min-height:0}
+#msg{margin-top:14px;font-size:15px}
+#msg.err{color:var(--red)}
+[hidden]{display:none!important}
+select{font:inherit;font-size:16px;padding:11px 12px;border:1px solid #ccc;border-radius:12px;background:#fff;width:100%}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;margin-bottom:14px}.f label{margin:0 0 4px;font-size:13px}
+.track{position:relative;height:10px;border-radius:5px;background:var(--line);margin:6px 0 14px}.track i{display:block;height:10px;border-radius:5px}.track u{position:absolute;top:-3px;width:2px;height:16px;background:var(--ink)}
+.hd{display:flex;gap:8px;align-items:center}.hd b{flex:1}
+.why{background:var(--bg);border-radius:12px;padding:12px 14px;font-size:14px;margin:6px 0 12px}.why p{margin:0 0 6px}.why p:last-child{margin:0}.tp{margin-bottom:20px}.tp .track{margin-bottom:6px}.tp .track~.hd{font-size:14px;color:var(--mut)}.tp .track~.hd b{font-weight:500}
+.flag{background:#f8e3e1;border-radius:14px;padding:14px;margin-bottom:10px}
+.scroll{overflow-x:auto}.scroll table{min-width:640px}#hits button{display:block;width:100%;text-align:left;background:var(--bg);color:var(--ink);border-radius:12px;margin-top:6px}
+.sample{background:#f3f0d6;color:#6b5d00;border-radius:14px;padding:12px 16px;font-weight:600;margin-top:20px}
+section.card{margin-bottom:14px}a.nav{color:#fff}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+</head><body>
+<header><div class="wrap"><img src="../img/icon-256.png" alt=""><img class="word" src="../img/wordmark-white.png" alt="StrandFlow"><small>Owner</small><span class="sp"></span><a class="nav" href="./">Dashboard</a></div></header>
+<main class="wrap">
+  <h1>Exam intelligence</h1>
+  <p class="m" id="sub">Loading…</p>
+  <div class="sample" id="sample" hidden>Sample data. These numbers are made up, to show how the page looks.</div>
+  <div id="body" hidden>
+    <section class="card" style="margin-top:20px"><div class="hd"><h2 style="flex:1">This week, all schools</h2><button data-x="weekly">Download weekly Excel</button></div><p class="m" id="wk"></p><div id="weekly"></div></section>
+    <section class="card"><h2>Look up a school</h2><label for="q">School name</label><input id="q" autocomplete="off" placeholder="Start typing"><div id="hits"></div><div id="school" style="margin-top:16px"></div></section>
+    <section class="card"><h2>National mastery</h2><p class="m">In-app tests only, for licensing. Groups under 20 learners are left out.</p>
+      <div class="f"><div><label for="fc">Curriculum</label><select id="fc"><option value="">All</option><option>KE-CBC</option><option>KE-844</option><option>UG-UNEB</option><option>IGCSE</option></select></div><div><label for="fl">Grade</label><input id="fl" placeholder="Any"></div><div><label for="fs">Subject</label><input id="fs" placeholder="Any"></div><div><label for="fr">County or district</label><input id="fr" placeholder="Any"></div><div><label for="fk">Period type</label><select id="fk"><option value="quarter">Quarters</option><option value="month">Months</option><option value="term">Terms</option></select></div><div><label for="fp">Period</label><select id="fp"></select></div></div>
+      <div class="row" style="margin:0 0 14px"><button id="go">Show</button><button data-e="csv">CSV</button><button data-e="json">JSON</button><button data-e="md">Written report</button><button data-x="national">National Excel</button></div>
+      <div id="nat" class="scroll"></div></section>
+    <section class="card"><h2>School leaders waiting</h2><p class="m">Approve a leader only after checking their code with the school. They can then see that school's report.</p><div id="mem" class="scroll"></div></section>
+    <section class="card"><h2>Data clients</h2><div id="cli" class="scroll"></div>
+      <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Add a client</summary><div class="f" style="margin-top:10px"><div><label for="cn">Organisation</label><input id="cn"></div><div><label for="cs">Type</label><select id="cs"><option value="publisher">Publisher</option><option value="ngo">NGO</option><option value="government">Government</option><option value="research">Research</option></select></div><div><label for="cb">Billing</label><select id="cb"><option value="monthly">Monthly</option><option value="quarterly">Quarterly</option><option value="termly">Termly</option></select></div><div><label for="cc">Curriculum</label><select id="cc"><option>KE-CBC</option><option>KE-844</option><option>UG-UNEB</option><option>IGCSE</option></select></div></div><button id="add">Add client</button></details><p id="key" style="overflow-wrap:anywhere"></p></section>
+  </div><div style="height:30px"></div>
+</main>
+<script>{
+const SAMPLE = new URLSearchParams(location.search).has('sample');
+const URLS = 'https://nprnygfigdbnymokmvov.supabase.co', KEY = 'sb_publishable_RJejmix8vQqy6-giGn4Jhg_LJqVSyDu';
+const SB = SAMPLE ? null : supabase.createClient(URLS, KEY);
+const $ = (i) => document.getElementById(i);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const n = (v) => Number(v || 0).toLocaleString('en-KE'), pct = (v) => v == null ? '–' : Math.round(v) + '%';
+const day = (iso) => iso ? new Date(iso).toLocaleDateString('en-KE', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Africa/Nairobi' }) : '';
+const TINT = { Recall: '#8FB8DE', Comprehension: '#F0C35A', Application: '#1F7A4D' };
+let national = [], misc = [], periods = [];
+
+async function api(body) {
+  if (SAMPLE) return (window.SAMPLE_DATA || {})[body.do] ?? {};
+  const { data: { session } } = await SB.auth.getSession();
+  if (!session) { location.href = './'; throw new Error('sign in'); }
+  const r = await fetch(URLS + '/functions/v1/intelligence', { method: 'POST', headers: { Authorization: 'Bearer ' + session.access_token, apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.message || (d.error === 'not_owner' ? 'This isn\'t the owner account.' : 'Could not load that. Try again.'));
+  return d;
+}
+const why = (x) => x ? `<div class="why"><p>${esc(x.text)}</p>${x.working ? `<p class="m">How it\'s worked out: ${esc(x.working)}</p>` : ''}</div>` : '';
+const head = (t, v, x) => `<div class="hd"><b>${esc(t)}</b><strong>${esc(v)}</strong>${x ? `<button type="button" class="qq" aria-label="Explain ${esc(t)}" aria-expanded="false" style="min-height:0;width:28px;height:28px;padding:0;background:#fff;color:#111;border:1px solid #bbb">?</button>` : ''}</div><div hidden>${why(x)}</div>`;
+const bar = (v, t, c) => `<div class="track"><i style="width:${Math.min(100, v)}%;background:${c}"></i><u style="left:${Math.min(99, t)}%"></u></div>`;
+function table(head, rows, empty) { return rows.length ? `<table><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>` : `<p class="empty">${empty}</p>`; }
+
+function report(r) {
+  const s = r.summary, T = r.targets;
+  if (!r.lines) return '<p class="empty">No results yet. A class shows here once 20 or more learners have marks.</p>';
+  const more = (x) => [['Discrimination', x.discrimination == null ? null : x.discrimination.toFixed(2), x.notes.discrimination], ['Right 7 days later', x.retention == null ? null : pct(x.retention), x.notes.retention], ['Confusion in class', x.confusion || null, x.notes.confusion]].filter((y) => y[1] !== null && y[2]).map((y) => head(...y)).join('');
+  return `<div class="grid">${[['hi', pct(s.accuracy), 'of answers right'], ['', s.discrimination == null ? '–' : s.discrimination.toFixed(2), 'average discrimination'], ['', pct(s.retention), 'still right 7 days later'], ['', n(s.attempts), 'answers marked']].map(([c, b, t]) => `<div class="k ${c}" ${c ? '' : 'style="background:var(--bg)"'}><b>${esc(b)}</b><span>${esc(t)}</span></div>`).join('')}</div>
+  <div class="cols"><div><h2>Exam balance</h2>${Object.keys(TINT).map((c) => head(c, `${Math.round(s.split[c].actual)}% of ${s.split[c].target}%`, r.notes.split[c]) + bar(s.split[c].actual, s.split[c].target, TINT[c])).join('')}${head('Discrimination', s.discrimination == null ? 'Not enough marks' : s.discrimination.toFixed(2), r.notes.discrimination)}${head('Accuracy', pct(s.accuracy), r.notes.accuracy)}${head('Right 7 days later', pct(s.retention), r.notes.retention)}</div>
+  <div><h2>Weakest topics</h2>${r.weakest.map((x) => '<div class="tp">' + head(`${x.sub_strand}${x.region ? ', ' + x.region : ''} (${x.cognitive_level})`, pct(x.accuracy), x.notes.accuracy) + bar(x.accuracy, T.accuracy, x.accuracy < T.accuracy ? 'var(--red)' : 'var(--green)') + more({ ...x, discrimination: x.top_27 == null || x.bottom_27 == null ? null : (x.top_27 - x.bottom_27) / 100 }) + '</div>').join('')}</div></div>
+  ${s.flagged.length ? `<h2>Questions to check</h2>${s.flagged.slice(0, 12).map((q, i) => `<div class="flag">${head(`${q.label}, ${q.topic}`, 'D ' + q.discrimination.toFixed(2), r.notes.flagged[i].discrimination)}${head(`Accuracy, ${n(q.learners)} learners`, pct(q.accuracy), r.notes.flagged[i].accuracy)}</div>`).join('')}` : ''}`;
+}
+document.addEventListener('click', async (e) => {
+  const q = e.target.closest('.qq'); if (q) { const box = q.parentElement.nextElementSibling; box.hidden = !box.hidden; q.setAttribute('aria-expanded', String(!box.hidden)); return; }
+  const b = e.target.closest('button'); if (!b) return;
+  try {
+    if (b.dataset.s) { $('hits').innerHTML = ''; $('q').value = b.dataset.n; $('school').innerHTML = '<p class="m">Loading…</p>'; const r = await api({ do: 'school', school: b.dataset.s }); $('school').innerHTML = `<div class="hd"><h2 style="flex:1">${esc(b.dataset.n)}</h2><button data-x="school" data-id="${esc(b.dataset.s)}">Download school Excel</button></div>${report(r)}`; }
+    if (b.dataset.x) { b.disabled = true; const t = b.textContent; b.textContent = 'Making the file…'; try { const r = await api({ do: 'excel', scope: b.dataset.x, school: b.dataset.id }); if (r.url) location.href = r.url; } finally { b.disabled = false; b.textContent = t; } }
+    if (b.dataset.ok) { const r = await api({ do: 'decide', code: b.dataset.code, ok: b.dataset.ok === '1' }); members(r.members); }
+    if (b.dataset.st) { const r = await api({ do: 'client_status', id: b.dataset.id, status: b.dataset.st }); clients(r.clients); }
+    if (b.dataset.e) save(b.dataset.e);
+  } catch (x) { $('sub').textContent = x.message; window.scrollTo(0, 0); }
+});
+const ROLE = { dos: 'Director of studies', deputy: 'Deputy head', head: 'Head teacher' };
+function members(m) { m = m.filter((x) => ROLE[x.role]); $('mem').innerHTML = table(['Code', 'School', 'County', 'Role', 'Asked', ''], m.map((x) => [`<b>${esc(x.code)}</b>`, esc(x.school), esc(x.county), esc(ROLE[x.role]), esc(day(x.asked)), `<button data-ok="1" data-code="${esc(x.code)}">Approve</button> <button data-ok="0" data-code="${esc(x.code)}" style="background:#fff;color:#111;border:1px solid #bbb">Decline</button>`]), 'Nobody is waiting.'); }
+function clients(c) { $('cli').innerHTML = table(['Organisation', 'Type', 'Curricula', 'Billing', 'Status', 'Deliveries', ''], c.map((x) => [esc(x.organization), esc(x.sector), esc(x.curricula.join(', ')), esc(x.cycle), esc(x.status), n(x.deliveries), `<button data-id="${esc(x.id)}" data-st="${x.status === 'active' ? 'paused' : 'active'}">${x.status === 'active' ? 'Pause' : 'Activate'}</button>`]), 'No clients yet.'); }
+const COLS = ['curriculum', 'level', 'subject', 'strand', 'sub_strand', 'county_or_district', 'time_period', 'learners', 'total_attempts', 'avg_score', 'pass_rate', 'avg_seconds'];
+function filePeriods() { $('fp').innerHTML = '<option value="">All</option>' + periods.filter((p) => p.kind === $('fk').value).map((p) => `<option>${esc(p.id)}</option>`).join(''); }
+async function show() {
+  $('nat').innerHTML = '<p class="m">Loading…</p>';
+  const d = await api({ do: 'mastery', curriculum: $('fc').value, level: $('fl').value, subject: $('fs').value, region: $('fr').value, kind: $('fk').value, period: $('fp').value });
+  national = d.rows || []; misc = d.misconceptions || [];
+  $('nat').innerHTML = table(['Topic', 'Grade and subject', 'County', 'Period', 'Learners', 'Average', 'Pass rate'], national.slice(0, 50).map((r) => [esc(r.sub_strand), esc(`${r.level} ${r.subject}`), esc(r.county_or_district), esc(r.time_period), n(r.learners), pct(r.avg_score), pct(r.pass_rate)]), 'No results yet. They appear once learners take in-app tests.') + (national.length > 50 ? `<p class="m">Showing 50 of ${n(d.total)}. The downloads have them all.</p>` : '');
+}
+function save(kind) {
+  const at = new Date().toISOString().slice(0, 10), f = `${$('fc').value || 'All curricula'}, ${$('fl').value || 'all grades'}, ${$('fs').value || 'all subjects'}, ${$('fr').value || 'all counties'}, ${$('fp').value || 'all ' + $('fk').value + 's'}`;
+  // A leading =, +, - or @ would run as a formula when a CSV is opened in Excel.
+  const q = (v) => { const s = String(v ?? ''); return `"${(/^[=+@-]/.test(s) && isNaN(s) ? "'" + s : s).replace(/"/g, '""')}"`; };
+  const weak = national.slice(0, 10);
+  const out = kind === 'csv' ? [COLS.join(','), ...national.map((r) => COLS.map((c) => q(r[c])).join(','))].join('\r\n') : kind === 'json' ? JSON.stringify({ report: 'StrandFlow Curriculum Intelligence', generated: at, filters: f, minimum_group: 20, mastery: national, misconceptions: misc }, null, 2)
+    : `# Curriculum Intelligence Report\n\n${SAMPLE ? 'SAMPLE DATA. These numbers are made up.\n\n' : ''}Made ${at}. Covers ${f}. Groups under 20 learners are left out.\n\n## Topics with the lowest pass rate\n\n${weak.length ? '| Topic | Grade and subject | County | Period | Learners | Pass rate |\n| --- | --- | --- | --- | --- | --- |\n' + weak.map((r) => `| ${r.sub_strand} | ${r.level} ${r.subject} | ${r.county_or_district} | ${r.time_period} | ${r.learners} | ${Math.round(r.pass_rate)}% |`).join('\n') : 'No results yet.'}\n\n## Common misconceptions\n\n${misc.flatMap((m) => (m.misconceptions || []).map((x) => `- ${m.sub_strand}: ${x.misconception} (${x.teachers} teachers)`)).join('\n') || 'None recorded yet.'}\n`;
+  const a = document.createElement('a'), u = URL.createObjectURL(new Blob([kind === 'csv' ? '\ufeff' + out : out], { type: 'text/plain' }));
+  a.href = u; a.download = `strandflow-curriculum-intelligence-${at}${SAMPLE ? '-SAMPLE' : ''}.${kind}`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000);
+}
+let wait, asked = 0;
+$('q').addEventListener('input', () => { clearTimeout(wait); wait = setTimeout(async () => { const me = ++asked, v = $('q').value.trim(); if (v.length < 2) { $('hits').innerHTML = ''; return; } const r = await api({ do: 'schools', q: v }); if (me === asked) $('hits').innerHTML = r.length ? r.map((s) => `<button data-s="${esc(s.id)}" data-n="${esc(s.name)}">${esc(s.name)}, ${esc(s.county)} <span class="m">${n(s.exams)} exam${s.exams === 1 ? '' : 's'}</span></button>`).join('') : '<p class="m">No school by that name has results yet.</p>'; }, 250); });
+$('fk').addEventListener('change', filePeriods); $('go').addEventListener('click', show);
+$('add').addEventListener('click', async () => { try { const r = await api({ do: 'client', name: $('cn').value, sector: $('cs').value, cycle: $('cb').value, curricula: [$('cc').value] }); clients(r.clients); $('key').textContent = `API key, shown once. Copy it now: ${r.key}`; } catch (x) { $('key').textContent = x.message; } });
+async function home() {
+  const d = await api({ do: 'home' }), f = (d.files || []).find((x) => x.scope === 'owner_weekly');
+  $('weekly').innerHTML = report(d.weekly);
+  $('wk').textContent = `Marked exams and in-app tests by county. The Excel file is remade every Monday at 6 AM${f && f.last_synced_at ? `, last on ${day(f.last_synced_at)}` : ''}.`;
+  $('sub').textContent = 'Results as numbers, for groups of 20 or more learners. No learner, question or marking scheme is shown.';
+  periods = d.periods || []; filePeriods(); members(d.members || []); clients(d.clients || []); $('body').hidden = false;
+}
+(async () => {
+  if (SAMPLE) { await new Promise((ok) => { const s = document.createElement('script'); s.src = 'sample-data.js'; s.onload = s.onerror = ok; document.head.append(s); }); $('sample').hidden = false; }
+  try { await home(); await show(); } catch (x) { $('sub').textContent = x.message; }
+  // Numbers refresh by themselves while the page is open.
+  if (!SAMPLE) setInterval(() => { if (!document.hidden) home().catch(() => {}); }, 120000);
+})();
+}</script>
+</body></html>
