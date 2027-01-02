@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><link rel="icon" href="img/icon-256.png"><link rel="stylesheet" href="style.css">
+<title>Your account · StrandFlow</title></head><body>
+<header class="top"><div class="wrap"><a class="brand" href="index.html"><img class="icon" src="img/icon-256.png" alt=""><img class="word" src="img/wordmark-black.png" alt="StrandFlow"></a><nav><a href="index.html#features">Features</a><a href="index.html#pricing">Pricing</a><a href="index.html#contact">Contact</a><a class="pill" href="index.html#get">Get the app</a></nav></div></header>
+<main class="doc" id="box"><h1 id="t">One moment…</h1><p id="m" role="status"></p>
+<form id="f" hidden>
+<label for="pw">New StrandFlow password</label>
+<input id="pw" type="password" autocomplete="new-password" required minlength="8">
+<p class="hint">At least 8 characters. This is only for StrandFlow. It doesn’t change your email password.</p>
+<label class="show"><input id="show" type="checkbox"> Show password</label>
+<button class="pill">Save password</button></form>
+<p><a class="pill" id="open" href="strandflow://" hidden>Open StrandFlow</a></p></main>
+<style>.doc{min-height:56vh}#f label{display:block;font-weight:700;margin:18px 0 6px}#f input[type=password],#f input[type=text]{width:100%;max-width:420px;font:inherit;padding:14px 18px;border:1.5px solid var(--line);border-radius:999px;background:#fff}#f .hint{font-size:14px;color:var(--muted);margin:8px 0}#f .show{font-weight:400}#f button{border:0;font:inherit;font-weight:700;cursor:pointer;margin-top:12px}[hidden]{display:none!important}</style>
+<footer><div class="wrap"><div><strong style="color:var(--ink)">StrandFlow</strong> · Planning and pacing for Kenyan CBE teachers · Nairobi, Kenya</div><div><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms &amp; refunds</a><a href="mailto:strand.flow1@gmail.com">strand.flow1@gmail.com</a></div></div></footer>
+<script>
+// The links in StrandFlow's emails end here. Supabase has already checked the link and puts the result after the #.
+const API = 'https://nprnygfigdbnymokmvov.supabase.co', KEY = 'sb_publishable_RJejmix8vQqy6-giGn4Jhg_LJqVSyDu';
+const $ = (id) => document.getElementById(id), q = new URLSearchParams(location.hash.slice(1) || location.search);
+const say = (t, m) => { $('t').textContent = t; $('m').textContent = m; };
+const phone = /Android|iPhone|iPad/i.test(navigator.userAgent), done = () => { $('f').hidden = true; $('open').hidden = !phone; };
+const token = q.get('access_token');
+history.replaceState(null, '', location.pathname); // keeps the sign-in token out of the browser's history
+if (q.get('error') || q.get('error_code')) say('This link has expired', 'Email links work once and for a short time. If you have already confirmed your email, just sign in. To change your password, open StrandFlow, tap “Forgot password?” and use the newest email.');
+else if (q.get('type') === 'recovery' && token) { say('Choose a new password', ''); $('f').hidden = false; }
+else if (token) { say('Email confirmed', 'Go back to the StrandFlow app and sign in with your email and the StrandFlow password you made.'); done(); }
+else say('Your StrandFlow account', 'Open the link in the email we sent you, or open the StrandFlow app to sign in.');
+$('show').onchange = () => { $('pw').type = $('show').checked ? 'text' : 'password'; };
+$('f').onsubmit = async (e) => {
+  e.preventDefault(); $('m').textContent = 'Saving…';
+  try {
+    const r = await fetch(API + '/auth/v1/user', { method: 'PUT', headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + token }, body: JSON.stringify({ password: $('pw').value }) });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok) { say('Password saved', 'Go back to the StrandFlow app and sign in with your new StrandFlow password.'); return done(); }
+    $('m').textContent = d.error_code === 'same_password' ? 'That is already your password. Choose a different one, or sign in with it.' : r.status === 401 || r.status === 403 ? 'This link has expired. Ask for a new one in the app with “Forgot password?”.' : d.msg || 'Could not save that. Try again.';
+  } catch { $('m').textContent = 'You seem to be offline. Connect to the internet and try again.'; }
+};
+</script></body></html>

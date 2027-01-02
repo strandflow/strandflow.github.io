@@ -59,7 +59,7 @@ input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid 
   <h1>Owner sign-in</h1>
   <p class="m">Private. Only the StrandFlow owner account can see this dashboard.</p>
   <label for="email">Email</label><input id="email" type="email" autocomplete="username" required>
-  <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required minlength="8">
+  <label for="pw">StrandFlow password (not your email one)</label><input id="pw" type="password" autocomplete="current-password" required minlength="8">
   <div class="row"><button type="submit">Sign in</button><button type="button" id="signup" class="link">First time? Create the owner account</button></div>
   <div class="row"><button type="button" id="forgot" class="link">Forgot password</button></div>
   <div id="msg" role="status"></div>
@@ -237,7 +237,7 @@ $('mSave').addEventListener('click', async () => { const r = await ins('/metric'
 $('login').addEventListener('submit', async (e) => {
   e.preventDefault(); say('Signing in…');
   const { error } = await SB.auth.signInWithPassword({ email: $('email').value.trim(), password: $('pw').value });
-  if (error) return say(/confirm/i.test(error.message) ? 'Confirm your email first: open the link we emailed you.' : 'Wrong email or password.', true);
+  if (error) return say(/confirm/i.test(error.message) ? 'Confirm your email first: open the link we emailed you.' : 'Wrong email or StrandFlow password. Use the one you made here, not your email password.', true);
   say(''); $('pw').value = ''; load();
 });
 $('signup').addEventListener('click', async () => {
